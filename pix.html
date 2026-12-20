@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pagar com Pix: KStools Valor</title>
+<link rel="icon" href="favicon.png">
+<style>
+@font-face{font-family:Titulo;src:url(titulo.woff2)}
+@font-face{font-family:Texto;font-weight:500;src:url(texto-500.woff2)}
+@font-face{font-family:Texto;font-weight:600 700;src:url(texto-600.woff2)}
+:root{--bg:#0b0f16;--card:#141627;--line:#2e2a45;--text:#f2efe8;--dim:#b9b3cf;--gold:#ffc23d;--on:#3a2204}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:500 17px/1.55 Texto,"Segoe UI",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(620px,100%);background:var(--card);border-radius:18px;padding:34px;display:grid;gap:18px;box-shadow:0 0 0 1px var(--line)}
+img{height:46px}
+h1{font-family:Titulo,Texto,sans-serif;font-weight:400;font-size:36px;line-height:1.1;margin:0}
+p{margin:0;color:#d8d3ea}.dim{color:var(--dim);font-size:15px}
+.key{display:flex;gap:10px;align-items:center;background:#0b0f16;border:2px dashed var(--gold);border-radius:12px;padding:14px 16px}
+.key code{flex:1;font:700 clamp(18px,3.6vw,26px)/1.2 ui-monospace,Consolas,monospace;letter-spacing:1px;color:var(--gold);word-break:break-all}
+button,.btn{background:var(--gold);color:var(--on);font:700 16px Texto,sans-serif;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:none;color:var(--text);box-shadow:inset 0 0 0 2px var(--line)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:200px;background:#0b0f16;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit}
+ol{margin:0;padding-left:22px;display:grid;gap:6px;color:#d8d3ea}
+.bad{color:#f0a08e}
+[hidden]{display:none!important}
+.qr{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center}
+.qr img{height:auto;width:200px;background:#fff;border-radius:12px;padding:8px}
+textarea{width:100%;height:90px;background:#0b0f16;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font:13px ui-monospace,Consolas,monospace;resize:none}
+@media(max-width:560px){.qr{grid-template-columns:1fr}.qr img{margin:0 auto}}
+</style>
+</head>
+<body>
+<main>
+  <a href="./"><img src="logo.svg" alt="KStools Valor"></a>
+  <h1 id="title">Pagar com Pix</h1>
+  <p id="msg" class="dim">R$ 9,90 por 30 dias de KStools Valor. Sem renovação automática: quando acabar, é só pagar outro Pix com o mesmo e-mail que os dias se somam na mesma licença.</p>
+
+  <div id="ask">
+    <p>Seu e-mail (é por ele que a sua licença é encontrada):</p>
+    <form id="form" style="margin-top:10px"><input type="email" id="email" required placeholder="seu@email.com"><button id="gerar">Gerar Pix</button></form>
+  </div>
+
+  <div id="pay" hidden>
+    <div class="qr">
+      <img id="qrimg" alt="QR Code do Pix">
+      <div style="display:grid;gap:10px">
+        <p>Abra o app do seu banco, escolha <b>Pix → Ler QR Code</b> ou <b>Pix Copia e Cola</b>.</p>
+        <textarea id="code" readonly></textarea>
+        <button type="button" id="copycode">Copiar código Pix</button>
+      </div>
+    </div>
+    <p class="dim" id="wait" style="margin-top:12px">Esperando o pagamento… Deixe esta página aberta. Assim que o Pix cair, a licença aparece aqui. O código vale por 30 minutos.</p>
+  </div>
+
+  <div id="ok" hidden>
+    <div class="key"><code id="key"></code><button type="button" id="copy">Copiar</button></div>
+    <p class="dim" id="okinfo" style="margin-top:10px"></p>
+    <ol style="margin-top:16px" id="passos">
+      <li><a class="btn" href="https://github.com/iketoks-tools/kstools-valor/releases/latest">Baixe o instalador</a> e instale.</li>
+      <li>Abra o KStools Valor, cole a licença e clique em Ativar.</li>
+      <li>Entre nas suas contas do Valor Idle. Pronto!</li>
+    </ol>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let server = '';
+async function api(path, opts) {
+  if (!server) server = (await (await fetch('config.json', { cache: 'no-store' })).json()).servidor.replace(/\/+$/, '');
+  const r = await fetch(server + path, opts);
+  return r.json();
+}
+const say = (t, cls = 'dim') => { $('#msg').textContent = t; $('#msg').className = cls; };
+const fmt = (iso) => new Date(iso).toLocaleDateString('pt-BR');
+
+function done(j) {
+  localStorage.removeItem('ksv-pix');
+  $('#pay').hidden = true; $('#ask').hidden = true; $('#ok').hidden = false;
+  $('#key').textContent = j.key;
+  if (j.novo) {
+    $('#title').textContent = 'Pago! Aqui está a sua licença';
+    say(`Licença de ${j.email}, válida até ${fmt(j.ate)}.`);
+    $('#okinfo').textContent = 'Guarde esta licença. Ela também fica salva no programa depois de ativar.';
+  } else {
+    $('#title').textContent = 'Pago! Licença renovada';
+    say(`A licença de ${j.email} agora vale até ${fmt(j.ate)}.`);
+    $('#okinfo').textContent = 'É a mesma licença de antes (só mostramos o final dela). Se o programa pedir, clique em Ativar de novo com ela.';
+    $('#copy').hidden = true; $('#passos').hidden = true;
+  }
+}
+
+async function watch(p) {
+  $('#ask').hidden = true; $('#pay').hidden = false;
+  $('#title').textContent = 'Pague o Pix';
+  say('R$ 9,90 · 30 dias de KStools Valor.');
+  if (p.qr64) $('#qrimg').src = 'data:image/png;base64,' + p.qr64; else $('#qrimg').hidden = true;
+  $('#code').value = p.qr || '';
+  const stop = Date.now() + 35 * 60e3;
+  while (Date.now() < stop) {
+    await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const j = await api(`/pix?id=${encodeURIComponent(p.id)}&t=${encodeURIComponent(p.t)}`);
+      if (j.ok && j.pago) return done(j);
+      if (!j.ok || ['cancelled', 'rejected', 'expired'].includes(j.status)) break;
+    } catch {}
+  }
+  localStorage.removeItem('ksv-pix');
+  $('#pay').hidden = true; $('#ask').hidden = false;
+  $('#title').textContent = 'Pagar com Pix';
+  say('Esse Pix venceu antes de ser pago. Gere um novo. Se você pagou e a licença não apareceu, fale com o suporte.', 'bad');
+}
+
+$('#form').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#gerar').disabled = true; say('Gerando o Pix…');
+  try {
+    const j = await api('/pix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('#email').value }) });
+    if (!j.ok) { say(j.message || 'Não deu certo agora. Tente de novo.', 'bad'); return; }
+    localStorage.setItem('ksv-pix', JSON.stringify({ ...j, quando: Date.now() }));
+    watch(j);
+  } catch { say('Não consegui falar com o servidor de licenças. Tente de novo em instantes.', 'bad'); }
+  finally { $('#gerar').disabled = false; }
+};
+$('#copycode').onclick = async () => { try { await navigator.clipboard.writeText($('#code').value); $('#copycode').textContent = 'Copiado!'; } catch { $('#code').select(); } };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#key').textContent); $('#copy').textContent = 'Copiada!'; } catch {} };
+
+// Se a pessoa fechou ou recarregou a página no meio do pagamento, continua de onde parou.
+try { const p = JSON.parse(localStorage.getItem('ksv-pix') || 'null'); if (p && Date.now() - p.quando < 35 * 60e3) watch(p); } catch {}
+</script>
+</body>
+</html>
