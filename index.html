@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KStools Valor: 4 contas do Valor Idle numa janela só</title>
+<meta name="description" content="Programa para Windows que abre até 4 contas do Valor Idle numa janela só, gastando menos do computador. R$ 9,90 por mês.">
+<link rel="icon" href="favicon.png">
+<style>
+@font-face{font-family:Titulo;src:url(titulo.woff2)}
+@font-face{font-family:Texto;font-weight:500;src:url(texto-500.woff2)}
+@font-face{font-family:Texto;font-weight:600 700;src:url(texto-600.woff2)}
+:root{--bg:#0b0f16;--card:#141627;--line:#2e2a45;--text:#f2efe8;--dim:#b9b3cf;--gold:#ffc23d;--orange:#ff8a3d;--purple:#3b2a6b;--on:#3a2204}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:500 17px/1.55 Texto,"Segoe UI",system-ui,sans-serif}
+a{color:var(--gold)}
+.wrap{width:min(1120px,100% - 40px);margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+header img{height:46px}
+header nav{display:flex;gap:22px;align-items:center}
+header nav a{color:var(--dim);text-decoration:none;font-weight:600}
+header nav a:hover{color:var(--text)}
+.btn{display:inline-block;background:var(--gold);color:var(--on);font-weight:700;text-decoration:none;padding:13px 24px;border-radius:10px;border:0;font-size:17px;cursor:pointer}
+.btn:hover{background:#ffd36e}
+.btn.ghost{background:none;color:var(--text);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+.btn.small{padding:8px 16px;font-size:15px}
+h1,h2,h3{font-family:Titulo,Texto,sans-serif;font-weight:400;letter-spacing:.3px;line-height:1.1;margin:0}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:56px 0 72px}
+.hero h1{font-size:clamp(40px,5.4vw,64px)}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:#d8d3ea;font-size:19px;max-width:34em;margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta small{color:var(--dim);font-size:14px;width:100%}
+/* desenho do programa, sem nenhuma arte do jogo */
+.mock{background:#141627;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px var(--line);overflow:hidden;display:grid;grid-template-columns:92px 1fr;aspect-ratio:16/10}
+.mock aside{background:#11122a;border-right:1px solid var(--line);padding:12px 8px;display:grid;align-content:start;gap:8px}
+.mock aside i{display:block;height:30px;border-radius:7px;background:#1f1d36;border-left:4px solid var(--c)}
+.mock aside i:first-child{background:#2a2550}
+.mock .top{height:28px;background:#3a2a12;display:flex;gap:6px;align-items:center;padding:0 10px}
+.mock .top b{display:block;width:38px;height:12px;border-radius:4px;background:#5a4220}.mock .top b:nth-child(2){background:var(--gold)}
+.mock .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;height:calc(100% - 28px)}
+.mock .grid div{border-radius:8px;background:linear-gradient(160deg,var(--c) -60%,#1b1830 55%);position:relative;overflow:hidden}
+.mock .grid div::after{content:attr(data-n);position:absolute;left:10px;bottom:8px;font-family:Titulo;font-size:15px;color:var(--text)}
+.mock .grid div::before{content:"";position:absolute;inset:18% 22% 30%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%)}
+section{padding:72px 0;border-top:1px solid #191a2e}
+section h2{font-size:clamp(32px,4vw,44px);margin-bottom:14px}
+.lead{color:var(--dim);max-width:44em;margin:0 0 36px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{background:var(--card);border-radius:14px;padding:22px}
+.feat h3{font-size:22px;margin-bottom:8px;color:var(--gold)}
+.feat p{margin:0;color:#d8d3ea;font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:n}
+.step{counter-increment:n;background:var(--card);border-radius:14px;padding:22px 22px 22px 76px;position:relative}
+.step::before{content:counter(n);position:absolute;left:20px;top:20px;width:40px;height:40px;display:grid;place-items:center;background:var(--gold);color:var(--on);font-family:Titulo;font-size:22px;border-radius:10px}
+.step h3{font-size:21px;margin-bottom:6px}.step p{margin:0;color:var(--dim);font-size:16px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.plan{background:linear-gradient(160deg,#2a1d52,#141627 70%);border-radius:18px;padding:34px;box-shadow:0 0 0 2px var(--gold)}
+.plan .v{font-family:Titulo;font-size:68px;line-height:1;color:var(--gold)}
+.plan .v small{font-family:Texto;font-size:20px;color:var(--text)}
+.plan ul{padding:0;margin:22px 0 26px;list-style:none;display:grid;gap:9px}
+.plan li::before{content:"✓";color:var(--gold);font-weight:700;margin-right:10px}
+.plan .btn{width:100%;text-align:center;font-size:19px}
+.plan p{color:var(--dim);font-size:14px;margin:12px 0 0;text-align:center}
+.rules{background:var(--card);border-radius:14px;padding:24px;border-left:4px solid var(--orange)}
+.rules h3{font-size:22px;margin-bottom:8px}.rules p{margin:0 0 10px;color:#d8d3ea;font-size:16px}
+details{background:var(--card);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{color:var(--dim);margin:10px 0 0;font-size:16px}
+footer{border-top:1px solid #191a2e;padding:32px 0 48px;color:var(--dim);font-size:14px}
+footer p{margin:6px 0}
+@media(max-width:860px){.hero,.price{grid-template-columns:1fr}.feats,.steps{grid-template-columns:1fr}header nav a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.svg" alt="KStools Valor">
+    <nav><a href="#recursos">Recursos</a><a href="#como">Como funciona</a><a href="#preco">Preço</a><a href="#duvidas">Dúvidas</a><a class="btn small" href="#preco">Assinar</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Suas <em>4 contas</em> do Valor Idle numa janela só</h1>
+      <p>Cada conta com o seu login, todas jogando ao mesmo tempo, sem abrir quatro navegadores. O KStools Valor gasta bem menos memória e processador, e as contas continuam rodando com a janela minimizada.</p>
+      <div class="cta">
+        <a class="btn" href="#preco">Assinar por R$ 9,90/mês</a>
+        <a class="btn ghost" href="#como">Como funciona</a>
+        <a class="btn ghost" href="https://github.com/iketoks-tools/kstools-valor/releases/latest">Baixar</a>
+        <small>Para Windows 10 e 11. Cancele quando quiser.</small>
+      </div>
+    </div>
+    <div class="mock" aria-label="Desenho do programa com 4 contas lado a lado">
+      <aside><i style="--c:#ffcb1f"></i><i style="--c:#62a0ff"></i><i style="--c:#4fd1b5"></i><i style="--c:#ff8f70"></i></aside>
+      <div><div class="top"><b></b><b></b><b></b><b></b></div>
+        <div class="grid"><div data-n="Conta 1" style="--c:#ffcb1f"></div><div data-n="Conta 2" style="--c:#62a0ff"></div><div data-n="Conta 3" style="--c:#4fd1b5"></div><div data-n="Conta 4" style="--c:#ff8f70"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<section id="recursos"><div class="wrap">
+  <h2>Feito para quem joga com várias contas</h2>
+  <p class="lead">Tudo o que dá trabalho num navegador comum, resolvido num programa só.</p>
+  <div class="feats">
+    <div class="feat"><h3>4 contas, 4 logins</h3><p>Cada conta guarda o próprio login. Entre com e-mail e senha ou com o Google, uma vez só.</p></div>
+    <div class="feat"><h3>Grade, Colunas e Foco</h3><p>Veja as 4 lado a lado, como telas de celular, ou uma grande e as outras rodando por trás. Troque com Ctrl+1 a Ctrl+4.</p></div>
+    <div class="feat"><h3>Gasta menos do PC</h3><p>Limita os quadros por segundo e para de desenhar as contas que não estão na tela. Elas seguem jogando.</p></div>
+    <div class="feat"><h3>Painel leve</h3><p>Nenhuma conta desenhada, todas ligadas. Ideal para deixar rodando enquanto você usa o computador.</p></div>
+    <div class="feat"><h3>Ao lado do relógio</h3><p>Feche a janela e as contas continuam. O PC não dorme enquanto houver conta ligada.</p></div>
+    <div class="feat"><h3>Avisa quando cai</h3><p>Se uma conta sair do jogo, o Windows mostra um aviso para você entrar de novo.</p></div>
+  </div>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <h2>Como funciona</h2>
+  <p class="lead">Em poucos minutos as suas contas estão rodando.</p>
+  <div class="steps">
+    <div class="step"><h3>Assine</h3><p>R$ 9,90 por mês, pelo Mercado Pago, no cartão ou com saldo da conta. A licença aparece na tela logo depois.</p></div>
+    <div class="step"><h3>Baixe e instale</h3><p>Instalador para Windows. As atualizações entram sozinhas.</p></div>
+    <div class="step"><h3>Ative e jogue</h3><p>Cole a licença no programa, entre nas suas contas e pronto.</p></div>
+  </div>
+</div></section>
+
+<section id="preco"><div class="wrap price">
+  <div class="plan">
+    <div class="v">R$ 9,90 <small>por mês</small></div>
+    <ul>
+      <li>Até 4 contas do Valor Idle</li>
+      <li>Todos os modos de tela</li>
+      <li>Atualizações incluídas</li>
+      <li>Cancele quando quiser, sem multa</li>
+    </ul>
+    <a class="btn" id="assinar" href="LINK_DO_PLANO_MERCADO_PAGO">Assinar agora</a>
+    <p>Pagamento pelo Mercado Pago. Depois de pagar, a licença aparece na tela.</p>
+  </div>
+  <div class="rules">
+    <h3>Dentro das regras do jogo</h3>
+    <p>O KStools Valor não joga por você. Não clica sozinho, não compra, não mexe no seu progresso. Ele só abre e organiza as suas contas.</p>
+    <p>As regras do Valor Idle permitem até 4 contas por casa. O programa respeita esse limite.</p>
+    <p>A sua senha não passa pelo KStools: o login do Google é feito no seu próprio navegador.</p>
+  </div>
+</div></section>
+
+<section id="duvidas"><div class="wrap">
+  <h2>Dúvidas</h2>
+  <details><summary>Funciona em qual computador?</summary><p>Windows 10 ou 11, 64 bits. Para entrar com o Google, precisa ter o Chrome ou o Edge instalado.</p></details>
+  <details><summary>Como cancelo?</summary><p>No Mercado Pago, em Assinaturas, a qualquer momento. O programa funciona até o fim do mês já pago.</p></details>
+  <details><summary>Perdi a minha licença. E agora?</summary><p>Escreva para o suporte com o e-mail da sua conta do Mercado Pago que a gente reenvia.</p></details>
+  <details><summary>Posso usar em dois computadores?</summary><p>A licença vale para um computador por vez. Trocou de PC? É só ativar no novo.</p></details>
+  <details><summary>É um programa oficial do Valor Idle?</summary><p>Não. O KStools Valor é um programa independente, feito por jogadores, sem vínculo com a equipe do Valor Idle.</p></details>
+  <details><summary>Preciso de ajuda. Com quem falo?</summary><p>Escreva para <a href="mailto:CONTATO@EMAIL">CONTATO@EMAIL</a>.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p><b>KStools Valor</b> · Programa independente para Windows.</p>
+  <p>Valor Idle é um jogo de seus respectivos donos. O KStools não tem vínculo com a equipe do jogo, e todos os direitos sobre o jogo, o nome e as artes pertencem a eles.</p>
+</div></footer>
+</body>
+</html>
